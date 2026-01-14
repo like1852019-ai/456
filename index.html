@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>樂透號碼箱（1~150 球｜透明管出球｜攪拌→抽出｜音效）</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --panel: rgba(255,255,255,.06);
+    --line: rgba(255,255,255,.16);
+    --text: #e9ecff;
+    --muted: rgba(233,236,255,.72);
+    --accent: #7aa2ff;
+    --accent2:#22c55e;
+    --danger:#ef4444;
+    --shadow: 0 18px 60px rgba(0,0,0,.28);
+  }
+  body{
+    margin:0;
+    font-family: system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans TC",sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 700px at 20% 0%, rgba(122,162,255,.22), transparent 55%),
+      radial-gradient(900px 600px at 80% 10%, rgba(34,197,94,.16), transparent 55%),
+      radial-gradient(900px 700px at 40% 100%, rgba(239,68,68,.10), transparent 55%),
+      var(--bg);
+    min-height:100vh;
+  }
+  body.cute{
+    --bg:#fff7fb;
+    --panel: rgba(255,255,255,.82);
+    --line: rgba(42,33,64,.14);
+    --text:#2a2140;
+    --muted: rgba(42,33,64,.62);
+    --accent:#ff5fa2;
+    --accent2:#7c3aed;
+    --danger:#fb7185;
+    background:
+      radial-gradient(900px 600px at 10% 0%, rgba(255,95,162,.20), transparent 55%),
+      radial-gradient(900px 600px at 90% 5%, rgba(124,58,237,.16), transparent 55%),
+      radial-gradient(900px 700px at 40% 100%, rgba(34,197,94,.10), transparent 55%),
+      var(--bg);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 26px}
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:14px;
+  }
+  header.panel{
+    display:flex;flex-wrap:wrap;gap:12px;
+    align-items:flex-start;justify-content:space-between;
+    margin-bottom:12px;
+  }
+  h1{margin:0;font-size:20px;letter-spacing:.2px}
+  .sub{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .between{justify-content:space-between}
+  .pill{
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 10px;
+    font-size:13px;
+    color:var(--muted);
+    background: rgba(0,0,0,.10);
+  }
+  body.cute .pill{background: rgba(255,255,255,.75);}
+  button{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    padding:10px 14px;
+    border-radius:14px;
+    font-weight:900;
+    cursor:pointer;
+    transition: transform .08s ease, opacity .2s ease, background .2s ease;
+    user-select:none;
+  }
+  body.cute button{background: rgba(255,255,255,.75);}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .btnPrimary{ border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,.06)); }
+  .btnGreen{ border-color: color-mix(in srgb, var(--accent2) 55%, var(--line)); background: color-mix(in srgb, var(--accent2) 14%, rgba(255,255,255,.06)); }
+  .btnDanger{ border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); background: color-mix(in srgb, var(--danger) 14%, rgba(255,255,255,.06)); }
+
+  .grid{display:grid;grid-template-columns: 1.22fr .78fr; gap:12px;}
+  @media (max-width: 980px){.grid{grid-template-columns:1fr}}
+
+  .canvasWrap{
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    background: rgba(0,0,0,.14);
+    height: 560px;
+    position: relative;
+    margin-top:10px;
+  }
+  body.cute .canvasWrap{ background: rgba(255,255,255,.60); }
+  canvas{width:100%;height:100%;display:block}
+
+  .results{
+    display:grid;grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;
+  }
+  @media (max-width:560px){.results{grid-template-columns:1fr}}
+  .resultBox{
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px;
+    background: rgba(0,0,0,.12);
+  }
+  body.cute .resultBox{ background: rgba(255,255,255,.72); }
+  .resultLabel{color:var(--muted);font-weight:950;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .big{font-size:54px;font-weight:980;letter-spacing:1px;margin-top:8px;text-align:center}
+  .hint{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.55}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="panel">
+    <div>
+      <h1>樂透號碼箱抽籤｜1~150 真球｜透明管出球｜攪拌→抽出</h1>
+      <div class="sub">
+        操作流程：先按 <b>開始攪拌</b>（持續），主持人再按 <b>抽出第 1 個</b> → 取走該球（從箱內移除）→ 再抽第 2 個。<br/>
+        動畫：球在透明箱內漂浮碰撞；抽出時球被吸到右下出口，沿透明管滾動滑出，掉到托盤停住。<br/>
+        音效：攪拌馬達＋球碰撞＋滑管滾動＋落盤叩＋掌聲喝采。
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnTheme">切換：正式/可愛</button>
+      <button id="btnSound">音效：開</button>
+      <button id="btnReset" class="btnDanger">重置</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="row between">
+        <div class="row">
+          <span class="pill">剩餘球數：<b id="remain">150</b></span>
+          <span class="pill">已抽：<b id="drawnCount">0</b>/2</span>
+          <span class="pill" id="status">待攪拌</span>
+        </div>
+        <div class="row">
+          <button id="btnMix" class="btnPrimary">開始攪拌</button>
+          <button id="btnStop" class="">停止攪拌</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button id="btnDraw1" class="btnPrimary">抽出第 1 個</button>
+        <button id="btnDraw2" class="btnGreen" disabled>抽出第 2 個</button>
+      </div>
+
+      <div class="canvasWrap">
+        <canvas id="c"></canvas>
+      </div>
+
+      <div class="hint">
+        效能說明：150 球碰撞屬簡化物理（O(n²)），一般筆電/桌機 Chrome 沒問題；若覺得卡，可把程式中 BALL_N 降到 120 也能跑（但你要求真球，我已做滿 150 顆）。
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="row between">
+        <span class="pill">抽出結果</span>
+        <span class="pill">出口：右下透明管</span>
+      </div>
+
+      <div class="results">
+        <div class="resultBox">
+          <div class="resultLabel"><span>第 1 個</span><span id="r1state" class="pill" style="padding:3px 8px;">未抽</span></div>
+          <div class="big" id="r1">—</div>
+        </div>
+        <div class="resultBox">
+          <div class="resultLabel"><span>第 2 個</span><span id="r2state" class="pill" style="padding:3px 8px;">未抽</span></div>
+          <div class="big" id="r2">—</div>
+        </div>
+      </div>
+
+      <div class="hint">
+        想要更像現場：我也能加「主持人模式」（只留大畫面＋兩顆結果球）或「自動語音唸號碼」。
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   LOTTO MACHINE (UPGRADED)
+   - True balls 1..150, all numbered and rendered
+   - Mixing: continuous mode (start/stop)
+   - Draw: choose a ball from remaining, remove it, animate exit via transparent tube
+   - Sounds: mix motor hum + random ball tick while mixing + tube roll + tray knock + applause/cheer
+========================================================= */
+
+/* ---------- DOM ---------- */
+const $ = (id)=>document.getElementById(id);
+const UI = {
+  remain: $("remain"),
+  drawnCount: $("drawnCount"),
+  status: $("status"),
+  btnTheme: $("btnTheme"),
+  btnSound: $("btnSound"),
+  btnReset: $("btnReset"),
+  btnMix: $("btnMix"),
+  btnStop: $("btnStop"),
+  btnDraw1: $("btnDraw1"),
+  btnDraw2: $("btnDraw2"),
+  r1: $("r1"), r2: $("r2"),
+  r1state: $("r1state"), r2state: $("r2state"),
+};
+
+/* ---------- Canvas ---------- */
+const canvas = $("c");
+const ctx = canvas.getContext("2d");
+
+function fitCanvas(){
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(rect.width * dpr);
+  canvas.height = Math.floor(rect.height * dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener("resize", fitCanvas);
+fitCanvas();
+
+/* ---------- World geometry ---------- */
+function getWorld(){
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width, h = rect.height;
+  const pad = 18;
+  const box = { x: pad, y: pad, w: w - pad*2, h: h - pad*2, r: 26 };
+
+  // Exit hole (inside box, bottom-right)
+  const hole = { x: box.x + box.w - 52, y: box.y + box.h - 60, r: 18 };
+
+  // Tube path (outside box) – quadratic curve
+  const tray = { x: box.x + box.w + 96, y: box.y + box.h - 38 };
+
+  const chute = {
+    // start near hole, then out, then to tray
+    p0: { x: hole.x - 8, y: hole.y - 8 },
+    p1: { x: hole.x + 54, y: hole.y + 62 },
+    p2: { x: tray.x,      y: tray.y }
+  };
+
+  return { w, h, box, hole, tray, chute };
+}
+
+/* ---------- Utilities ---------- */
+const rand = (a,b)=>Math.random()*(b-a)+a;
+const clamp = (v,a,b)=>Math.max(a, Math.min(b, v));
+
+/* =========================================================
+   AUDIO (WebAudio, generated)
+========================================================= */
+let audioCtx = null;
+let soundEnabled = true;
+
+// mixing continuous nodes
+let mixOsc = null, mixNoise = null, mixGain = null;
+let rattleTimer = null;
+
+function ensureAudio(){
+  if (!soundEnabled) return false;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(()=>{});
+  return true;
+}
+
+function makeNoiseBuffer(duration=0.2){
+  const sr = audioCtx.sampleRate;
+  const len = Math.floor(sr * duration);
+  const buf = audioCtx.createBuffer(1, len, sr);
+  const data = buf.getChannelData(0);
+  for (let i=0;i<len;i++){
+    const d = 1 - i/len;
+    data[i] = (Math.random()*2 - 1) * (d*d);
+  }
+  return buf;
+}
+
+// light tick (ball collision)
+function playTick(vol=0.06){
+  if (!ensureAudio()) return;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "square";
+  osc.frequency.setValueAtTime(850 + Math.random()*300, t);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.030);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + 0.05);
+}
+
+// tray knock
+function playKnock(){
+  if (!ensureAudio()) return;
+  const t = audioCtx.currentTime;
+
+  // low thump
+  const osc = audioCtx.createOscillator();
+  const g1 = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(180, t);
+  osc.frequency.exponentialRampToValueAtTime(90, t + 0.12);
+  g1.gain.setValueAtTime(0.0001, t);
+  g1.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
+  g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  osc.connect(g1).connect(audioCtx.destination);
+
+  // click
+  const src = audioCtx.createBufferSource();
+  src.buffer = makeNoiseBuffer(0.06);
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.setValueAtTime(1500, t);
+  bp.Q.setValueAtTime(0.9, t);
+  const g2 = audioCtx.createGain();
+  g2.gain.setValueAtTime(0.0001, t);
+  g2.gain.exponentialRampToValueAtTime(0.12, t + 0.006);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  src.connect(bp).connect(g2).connect(audioCtx.destination);
+
+  osc.start(t); osc.stop(t+0.2);
+  src.start(t); src.stop(t+0.09);
+}
+
+// applause + cheer (short)
+function clapAt(time){
+  if (!ensureAudio()) return;
+  const src = audioCtx.createBufferSource();
+  src.buffer = makeNoiseBuffer(0.08);
+
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.setValueAtTime(1600 + Math.random()*600, time);
+  bp.Q.setValueAtTime(0.7 + Math.random()*0.6, time);
+
+  const hp = audioCtx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.setValueAtTime(700, time);
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.exponentialRampToValueAtTime(0.26 + Math.random()*0.10, time + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+
+  src.connect(bp).connect(hp).connect(gain).connect(audioCtx.destination);
+  src.start(time);
+  src.stop(time + 0.11);
+}
+
+function playApplauseCheer(){
+  if (!ensureAudio()) return;
+  const t0 = audioCtx.currentTime;
+
+  // applause burst
+  for(let i=0;i<16;i++){
+    const dt = i*(0.045 + Math.random()*0.03);
+    clapAt(t0 + dt);
+  }
+
+  // cheering bed (bandpassed noise + gentle tone rise)
+  const t1 = t0 + 0.06;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = makeNoiseBuffer(0.55);
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.setValueAtTime(900, t1);
+  bp.frequency.linearRampToValueAtTime(1400, t1 + 0.45);
+  bp.Q.setValueAtTime(0.9, t1);
+
+  const gN = audioCtx.createGain();
+  gN.gain.setValueAtTime(0.0001, t1);
+  gN.gain.exponentialRampToValueAtTime(0.10, t1 + 0.02);
+  gN.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.55);
+
+  const o1 = audioCtx.createOscillator();
+  const o2 = audioCtx.createOscillator();
+  o1.type = "sawtooth"; o2.type = "sawtooth";
+  const base = 220 + Math.random()*40;
+  o1.frequency.setValueAtTime(base, t1);
+  o2.frequency.setValueAtTime(base*1.01, t1);
+  o1.frequency.exponentialRampToValueAtTime(base*1.35, t1 + 0.35);
+  o2.frequency.exponentialRampToValueAtTime(base*1.35, t1 + 0.35);
+
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.setValueAtTime(1400, t1);
+
+  const gT = audioCtx.createGain();
+  gT.gain.setValueAtTime(0.0001, t1);
+  gT.gain.exponentialRampToValueAtTime(0.07, t1 + 0.03);
+  gT.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.52);
+
+  noise.connect(bp).connect(gN).connect(audioCtx.destination);
+  o1.connect(lp); o2.connect(lp);
+  lp.connect(gT).connect(audioCtx.destination);
+
+  noise.start(t1); noise.stop(t1+0.56);
+  o1.start(t1); o2.start(t1);
+  o1.stop(t1+0.56); o2.stop(t1+0.56);
+}
+
+// tube rolling whoosh
+function playTubeRoll(){
+  if (!ensureAudio()) return;
+  const t = audioCtx.currentTime;
+
+  const src = audioCtx.createBufferSource();
+  src.buffer = makeNoiseBuffer(0.35);
+
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.setValueAtTime(600, t);
+  bp.frequency.linearRampToValueAtTime(1200, t+0.28);
+  bp.Q.setValueAtTime(0.8, t);
+
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.10, t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+0.35);
+
+  src.connect(bp).connect(g).connect(audioCtx.destination);
+  src.start(t);
+  src.stop(t+0.36);
+
+  // subtle rolling ticks
+  for(let i=0;i<6;i++){
+    setTimeout(()=>playTick(0.035), 30 + i*40);
+  }
+}
+
+// Mixing motor (continuous)
+function startMixSound(){
+  if (!ensureAudio()) return;
+  if (mixGain) return; // already running
+
+  mixGain = audioCtx.createGain();
+  mixGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  mixGain.gain.exponentialRampToValueAtTime(0.10, audioCtx.currentTime + 0.08);
+
+  // motor tone
+  mixOsc = audioCtx.createOscillator();
+  mixOsc.type = "sawtooth";
+  mixOsc.frequency.setValueAtTime(65, audioCtx.currentTime);
+
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.setValueAtTime(420, audioCtx.currentTime);
+
+  // noise layer
+  mixNoise = audioCtx.createBufferSource();
+  mixNoise.buffer = makeNoiseBuffer(0.8);
+  mixNoise.loop = true;
+
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.setValueAtTime(230, audioCtx.currentTime);
+  bp.Q.setValueAtTime(0.9, audioCtx.currentTime);
+
+  mixOsc.connect(lp).connect(mixGain).connect(audioCtx.destination);
+  mixNoise.connect(bp).connect(mixGain).connect(audioCtx.destination);
+
+  mixOsc.start();
+  mixNoise.start();
+
+  // random rattle ticks while mixing
+  rattleTimer = setInterval(()=>{
+    if (!mixing) return;
+    if (Math.random() < 0.65) playTick(0.030 + Math.random()*0.03);
+  }, 90);
+}
+
+function stopMixSound(){
+  if (!audioCtx || !mixGain) return;
+  const t = audioCtx.currentTime;
+
+  try{
+    mixGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.10);
+  }catch(e){}
+  setTimeout(()=>{
+    try{ mixOsc?.stop(); }catch(e){}
+    try{ mixNoise?.stop(); }catch(e){}
+    mixOsc = null; mixNoise = null; mixGain = null;
+  }, 140);
+
+  if (rattleTimer){ clearInterval(rattleTimer); rattleTimer = null; }
+}
+
+/* =========================================================
+   BALLS & PHYSICS
+========================================================= */
+const BALL_N = 150;
+const balls = [];           // remaining balls in machine
+const removedBalls = [];    // already drawn balls (for display/tray if needed)
+
+let mixing = false;         // continuous mixing state
+let busy = false;           // drawing in progress
+
+function resetAll(){
+  balls.length = 0;
+  removedBalls.length = 0;
+
+  // spawn 1..150 with shuffled positions
+  const { box } = getWorld();
+  for(let n=1;n<=BALL_N;n++){
+    const r = rand(12, 16);
+    balls.push({
+      id: n,
+      x: rand(box.x+40, box.x+box.w-60),
+      y: rand(box.y+40, box.y+box.h-60),
+      vx: rand(-1.1, 1.1),
+      vy: rand(-1.0, 1.0),
+      r,
+      hue: rand(0, 360),
+      rot: rand(0, Math.PI*2),
+      spin: rand(-0.06, 0.06),
+
+      // exit animation
+      isExiting:false,
+      exitT:0,
+      removed:false
+    });
+  }
+
+  drawn = [];
+  busy = false;
+  mixing = false;
+
+  UI.r1.textContent = "—";
+  UI.r2.textContent = "—";
+  UI.r1state.textContent = "未抽";
+  UI.r2state.textContent = "未抽";
+  UI.btnDraw2.disabled = true;
+
+  stopMixSound();
+  updateUI();
+}
+
+// collision
+function collide(a,b){
+  const dx=b.x-a.x, dy=b.y-a.y;
+  const dist=Math.hypot(dx,dy);
+  const minD=a.r+b.r;
+  if(dist>0 && dist<minD){
+    const nx=dx/dist, ny=dy/dist;
+    const overlap=minD-dist;
+
+    a.x -= nx*overlap*0.5; a.y -= ny*overlap*0.5;
+    b.x += nx*overlap*0.5; b.y += ny*overlap*0.5;
+
+    const k=0.55;
+    const av=a.vx*nx+a.vy*ny;
+    const bv=b.vx*nx+b.vy*ny;
+    const diff=(bv-av);
+
+    a.vx += diff*nx*k; a.vy += diff*ny*k;
+    b.vx -= diff*nx*k; b.vy -= diff*ny*k;
+
+    // occasional tick from collisions (throttled)
+    if (mixing && Math.random()<0.02) playTick(0.03);
+  }
+}
+
+// keep inside box
+function reflectInBox(ball, box){
+  const L=box.x+ball.r, R=box.x+box.w-ball.r;
+  const T=box.y+ball.r, B=box.y+box.h-ball.r;
+  if(ball.x<L){ ball.x=L; ball.vx=Math.abs(ball.vx); }
+  if(ball.x>R){ ball.x=R; ball.vx=-Math.abs(ball.vx); }
+  if(ball.y<T){ ball.y=T; ball.vy=Math.abs(ball.vy); }
+  if(ball.y>B){ ball.y=B; ball.vy=-Math.abs(ball.vy); }
+}
+
+// keep non-exiting balls away from hole
+function keepOutOfHole(ball, hole){
+  if(ball.isExiting) return;
+  const dx = ball.x - hole.x, dy = ball.y - hole.y;
+  const d = Math.hypot(dx,dy);
+  const minD = hole.r + ball.r*0.92;
+  if(d>0 && d<minD){
+    const nx=dx/d, ny=dy/d;
+    const push = minD - d;
+    ball.x += nx*push;
+    ball.y += ny*push;
+    const dot = ball.vx*nx + ball.vy*ny;
+    ball.vx -= 1.35*dot*nx;
+    ball.vy -= 1.35*dot*ny;
+  }
+}
+
+// physics update
+function updatePhysics(dt){
+  const { box, hole } = getWorld();
+
+  const mixPower = mixing ? 2.4 : 1.0;
+  const jig = mixing ? 0.90 : 0.22;
+
+  // integrate
+  for(const b of balls){
+    b.rot += b.spin;
+
+    if(b.isExiting) continue;
+
+    // brownian / mixing swirl
+    b.vx += rand(-0.06, 0.06) * jig;
+    b.vy += rand(-0.06, 0.06) * jig;
+
+    // a gentle vortex when mixing
+    if(mixing){
+      const cx = box.x + box.w*0.52;
+      const cy = box.y + box.h*0.45;
+      const dx = b.x - cx, dy = b.y - cy;
+      // rotate vector to create swirl
+      b.vx += (-dy) * 0.0007 * mixPower;
+      b.vy += ( dx) * 0.0007 * mixPower;
+    }
+
+    // damping
+    b.vx *= 0.986;
+    b.vy *= 0.986;
+
+    b.x += b.vx * (dt*60);
+    b.y += b.vy * (dt*60);
+
+    reflectInBox(b, box);
+    keepOutOfHole(b, hole);
+  }
+
+  // collisions (skip exiting)
+  for(let i=0;i<balls.length;i++){
+    const a=balls[i];
+    if(a.isExiting) continue;
+    for(let j=i+1;j<balls.length;j++){
+      const b=balls[j];
+      if(b.isExiting) continue;
+      collide(a,b);
+    }
+  }
+}
+
+/* =========================================================
+   DRAWING (machine + tube + balls + tray)
+========================================================= */
+function roundRectPath(ctx,x,y,w,h,r){
+  const rr = Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr,y);
+  ctx.arcTo(x+w,y,x+w,y+h,rr);
+  ctx.arcTo(x+w,y+h,x,y+h,rr);
+  ctx.arcTo(x,y+h,x,y,rr);
+  ctx.arcTo(x,y,x+w,y,rr);
+  ctx.closePath();
+}
+
+function drawMachine(){
+  const { w, h, box, hole, tray, chute } = getWorld();
+  ctx.clearRect(0,0,w,h);
+
+  // soft background glow
+  const g = ctx.createRadialGradient(w*0.25,h*0.18,20,w*0.5,h*0.6,w*0.95);
+  g.addColorStop(0, "rgba(122,162,255,0.10)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,w,h);
+
+  // main box (glass)
+  roundRectPath(ctx, box.x, box.y, box.w, box.h, box.r);
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.20)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // glass highlight
+  ctx.save();
+  ctx.globalAlpha = 0.12;
+  ctx.beginPath();
+  ctx.moveTo(box.x+30, box.y+35);
+  ctx.lineTo(box.x+box.w*0.58, box.y+26);
+  ctx.lineTo(box.x+box.w*0.42, box.y+box.h*0.58);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.fill();
+  ctx.restore();
+
+  // hole ring
+  ctx.beginPath();
+  ctx.arc(hole.x, hole.y, hole.r+6, 0, Math.PI*2);
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(hole.x, hole.y, hole.r, 0, Math.PI*2);
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.25)";
+  ctx.stroke();
+
+  // transparent tube (two strokes to look like tube)
+  ctx.save();
+  ctx.lineCap = "round";
+  // outer glass
+  ctx.strokeStyle = "rgba(255,255,255,0.20)";
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(chute.p0.x, chute.p0.y);
+  ctx.quadraticCurveTo(chute.p1.x, chute.p1.y, chute.p2.x, chute.p2.y);
+  ctx.stroke();
+  // inner shadow
+  ctx.strokeStyle = "rgba(0,0,0,0.18)";
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(chute.p0.x, chute.p0.y);
+  ctx.quadraticCurveTo(chute.p1.x, chute.p1.y, chute.p2.x, chute.p2.y);
+  ctx.stroke();
+  // tube highlight line
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(chute.p0.x-2, chute.p0.y-2);
+  ctx.quadraticCurveTo(chute.p1.x-2, chute.p1.y-2, chute.p2.x-2, chute.p2.y-2);
+  ctx.stroke();
+  ctx.restore();
+
+  // tray
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,0.10)";
+  ctx.strokeStyle = "rgba(255,255,255,0.20)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(tray.x-60, tray.y-26, 120, 52, 18);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBall(b){
+  // ball gradient
+  const grad = ctx.createRadialGradient(b.x - b.r*0.35, b.y - b.r*0.35, 2, b.x, b.y, b.r*1.3);
+  grad.addColorStop(0, `hsla(${b.hue}, 95%, 74%, 0.95)`);
+  grad.addColorStop(1, `hsla(${b.hue}, 90%, 42%, 0.95)`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+  ctx.fill();
+
+  // outline
+  ctx.strokeStyle = "rgba(255,255,255,0.20)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // specular highlight
+  ctx.save();
+  ctx.globalAlpha = 0.33;
+  ctx.beginPath();
+  ctx.arc(b.x - b.r*0.35, b.y - b.r*0.35, b.r*0.45, 0, Math.PI*2);
+  ctx.fillStyle = "white";
+  ctx.fill();
+  ctx.restore();
+
+  // number badge
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.rot);
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.beginPath();
+  ctx.arc(0,0,b.r*0.64,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(0,0,0,0.82)";
+  const fontSize = Math.max(10, Math.min(16, b.r*0.95));
+  ctx.font = `900 ${fontSize}px system-ui, Arial, "Noto Sans TC"`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(b.id), 0, 0);
+  ctx.restore();
+}
+
+function render(){
+  drawMachine();
+  // draw all balls (exiting ball drawn last to be on top)
+  for(const b of balls){
+    if(b.isExiting) continue;
+    drawBall(b);
+  }
+  for(const b of balls){
+    if(!b.isExiting) continue;
+    drawBall(b);
+  }
+}
+
+/* =========================================================
+   EXIT ANIMATION: pull to hole, then roll through tube to tray
+========================================================= */
+function quadBezier(p0,p1,p2,t){
+  const u=1-t;
+  return {
+    x: u*u*p0.x + 2*u*t*p1.x + t*t*p2.x,
+    y: u*u*p0.y + 2*u*t*p1.y + t*t*p2.y,
+  };
+}
+function quadBezierTangent(p0,p1,p2,t){
+  // derivative of quadratic bezier
+  return {
+    x: 2*(1-t)*(p1.x - p0.x) + 2*t*(p2.x - p1.x),
+    y: 2*(1-t)*(p1.y - p0.y) + 2*t*(p2.y - p1.y),
+  };
+}
+
+async function animateExit(ball){
+  const { hole, chute, tray } = getWorld();
+
+  // stop mixing while exiting to look cleaner
+  const prevMix = mixing;
+  mixing = false;
+  stopMixSound();
+
+  // 1) pull to hole (max 800ms)
+  let t0 = performance.now();
+  ball.isExiting = true;
+
+  while(true){
+    const now = performance.now();
+    const elapsed = now - t0;
+    const dx = hole.x - ball.x;
+    const dy = hole.y - ball.y;
+    const d = Math.hypot(dx,dy);
+
+    // strong pull, damped
+    ball.vx += dx * 0.06;
+    ball.vy += dy * 0.06;
+    ball.vx *= 0.78;
+    ball.vy *= 0.78;
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+    ball.rot += 0.10;
+
+    if(d < 10 || elapsed > 800) break;
+    await new Promise(r=>requestAnimationFrame(r));
+  }
+
+  // tube roll sound at start of tube motion
+  playTubeRoll();
+
+  // 2) move along tube path (900ms)
+  const EXIT_MS = 950;
+  const start = performance.now();
+  const radius = ball.r;
+
+  // approximate rolling: rotation based on travel distance
+  let lastPos = {x: ball.x, y: ball.y};
+
+  while(true){
+    const now = performance.now();
+    const p = clamp((now - start)/EXIT_MS, 0, 1);
+    const e = 1 - Math.pow(1-p, 3); // easeOutCubic
+
+    const pos = quadBezier(chute.p0, chute.p1, chute.p2, e);
+    const tan = quadBezierTangent(chute.p0, chute.p1, chute.p2, e);
+    const speed = Math.hypot(pos.x-lastPos.x, pos.y-lastPos.y);
+
+    ball.x = pos.x;
+    ball.y = pos.y;
+    // roll: rotation increases with distance; direction based on tangent x
+    const dir = (tan.x >= 0) ? 1 : -1;
+    ball.rot += dir * (speed / (radius+0.001)) * 0.6;
+
+    lastPos = pos;
+
+    if(p >= 1) break;
+    await new Promise(r=>requestAnimationFrame(r));
+  }
+
+  // 3) settle on tray (small bounce)
+  const settleStart = performance.now();
+  const settleMS = 220;
+  const y0 = tray.y;
+  while(true){
+    const now = performance.now();
+    const p = clamp((now - settleStart)/settleMS, 0, 1);
+    // tiny bounce curve
+    const bounce = Math.sin((1-p)*Math.PI) * 6;
+    ball.y = y0 - bounce;
+    if(p >= 1) break;
+    await new Promise(r=>requestAnimationFrame(r));
+  }
+
+  // knock + applause
+  playKnock();
+  playApplauseCheer();
+
+  // exit finished; keep ball at tray for a moment visually, then remove from machine
+  await new Promise(r=>setTimeout(r, 260));
+
+  ball.removed = true; // remove from list in update step
+  ball.isExiting = false;
+
+  // restore mixing state if it was on (host can also press start again)
+  if (prevMix){
+    mixing = true;
+    startMixSound();
+  }
+}
+
+/* =========================================================
+   DRAW LOGIC
+========================================================= */
+let drawn = []; // actual drawn numbers, max 2
+function updateUI(){
+  UI.remain.textContent = String(balls.length);
+  UI.drawnCount.textContent = String(drawn.length);
+
+  let st = "待攪拌";
+  if (busy) st = "出球中…";
+  else if (mixing) st = "攪拌中";
+  else if (drawn.length === 2) st = "完成";
+  UI.status.textContent = st;
+
+  UI.btnDraw1.disabled = busy || drawn.length !== 0;
+  UI.btnDraw2.disabled = busy || drawn.length !== 1;
+  UI.btnStop.disabled = !mixing || busy;
+  UI.btnMix.disabled = mixing || busy;
+}
+
+function pickBallFromRemaining(){
+  // choose randomly from remaining balls
+  const idx = Math.floor(Math.random() * balls.length);
+  return balls[idx];
+}
+
+async function doDraw(which){
+  if (busy) return;
+  if (which===1 && drawn.length!==0) return;
+  if (which===2 && drawn.length!==1) return;
+  if (balls.length<=0) return;
+
+  busy = true;
+  updateUI();
+
+  // pick one actual ball object
+  const ball = pickBallFromRemaining();
+  const number = ball.id;
+
+  // record results immediately (so host sees instantly), but animation still runs
+  drawn.push(number);
+  if (which===1){
+    UI.r1.textContent = String(number);
+    UI.r1state.textContent = "已抽";
+    UI.btnDraw2.disabled = true; // will re-enable when done
+  } else {
+    UI.r2.textContent = String(number);
+    UI.r2state.textContent = "已抽";
+  }
+
+  // visually highlight winner ball: bigger radius + bright hue
+  ball.r = Math.max(ball.r, 20);
+  ball.hue = rand(0,360);
+  ball.vx *= 0.2; ball.vy *= 0.2;
+
+  await animateExit(ball);
+
+  // remove from balls list
+  for(let i=balls.length-1;i>=0;i--){
+    if(balls[i].removed){
+      removedBalls.push(balls[i]);
+      balls.splice(i,1);
+    }
+  }
+
+  busy = false;
+
+  // enable next draw if applicable
+  if (drawn.length === 1){
+    UI.btnDraw2.disabled = false;
+  } else {
+    UI.btnDraw1.disabled = true;
+    UI.btnDraw2.disabled = true;
+  }
+
+  updateUI();
+}
+
+/* =========================================================
+   MAIN LOOP
+========================================================= */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.033, (now - last)/1000);
+  last = now;
+
+  if(!busy){ // still update physics during busy too (except exiting ball is excluded)
+    updatePhysics(dt);
+  } else {
+    updatePhysics(dt); // allow other balls to drift while exiting (looks alive)
+  }
+
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* =========================================================
+   UI EVENTS
+========================================================= */
+UI.btnTheme.addEventListener("click", ()=>document.body.classList.toggle("cute"));
+
+UI.btnSound.addEventListener("click", ()=>{
+  soundEnabled = !soundEnabled;
+  UI.btnSound.textContent = soundEnabled ? "音效：開" : "音效：關";
+  if (!soundEnabled) stopMixSound();
+  if (soundEnabled && mixing) startMixSound();
+});
+
+UI.btnReset.addEventListener("click", ()=>{
+  resetAll();
+});
+
+UI.btnMix.addEventListener("click", ()=>{
+  // user gesture: ensure audio can start
+  ensureAudio();
+  mixing = true;
+  startMixSound();
+  updateUI();
+});
+
+UI.btnStop.addEventListener("click", ()=>{
+  mixing = false;
+  stopMixSound();
+  updateUI();
+});
+
+UI.btnDraw1.addEventListener("click", ()=>{
+  // user gesture to unlock audio
+  ensureAudio();
+  doDraw(1);
+});
+
+UI.btnDraw2.addEventListener("click", ()=>{
+  ensureAudio();
+  doDraw(2);
+});
+
+// init
+resetAll();
+updateUI();
+</script>
+</body>
+</html>
